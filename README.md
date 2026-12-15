@@ -61,6 +61,27 @@ $env:FRONTAL_DATOS = "$env:TEMP\frontal_prueba\observaciones.csv"
 streamlit run src/frontal/app/streamlit_app.py
 ```
 
+## Sitio público en GitHub Pages
+
+GitHub Pages solo sirve archivos estáticos y no puede ejecutar Streamlit. Por eso el
+repositorio incluye un generador (`src/frontal/sitio/generador.py`) que reutiliza los
+mismos indicadores y gráficos seaborn y produce una carpeta `site/` con `index.html`.
+
+```powershell
+python scripts/construir_sitio.py --sintetico   # vista previa local en site/index.html
+```
+
+- Si existe `data/processed/observaciones.csv`, el sitio usa esos datos; si no, `--sintetico`
+  genera datos de prueba y la página muestra una advertencia permanente. Sin ninguno de los
+  dos, la página muestra el estado vacío (HU-04). No se inventan datos.
+- Publicación: el flujo `.github/workflows/pages.yml` corre las pruebas, construye el sitio y
+  lo despliega en cada push a `main`. Se habilita una sola vez en **Settings > Pages > Build
+  and deployment > Source: GitHub Actions**.
+- Es una instantánea: el período se calcula al construir el sitio. Para cambiar los días
+  desde el navegador use el visor Streamlit.
+- Antes de publicar datos reales, confirmar las condiciones de reutilización de la DMC y la
+  DGA (ver `docs/fuentes_datos.md`).
+
 ## Datos reales
 
 1. **DMC**: copie `.env.example` como `.env` y complete `DMC_USUARIO` y `DMC_TOKEN`.
