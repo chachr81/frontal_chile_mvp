@@ -1,0 +1,49 @@
+# Construye el sitio estático del visor y lo publica en GitHub Pages.
+# Requisito único (una vez): en Settings > Pages, elegir "Build and deployment > Source:
+# GitHub Actions".
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Permisos mínimos que necesita el despliegue en Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Evita despliegues simultáneos: solo el más reciente publica.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt -e .
+      # Se prueban los módulos antes de publicar.
+      - run: python -m pytest -q
+      # Si data/processed/observaciones.csv existe se usa; si no, el flag --sintetico
+      # genera datos de prueba y la página muestra la advertencia permanente.
+      - run: python scripts/construir_sitio.py --sintetico --salida site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  desplegar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v4
